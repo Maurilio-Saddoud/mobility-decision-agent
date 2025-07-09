@@ -1,0 +1,6 @@
+candidate,employer_tax_usd,employee_tax_usd,social_security_usd,gross_up_applied
+Alice,8500,9500,3000,Yes
+Bob,8000,8700,2800,Yes
+Carol,9200,10000,3200,Yes
+Dinesh,8300,8900,2900,No
+Eve,8700,9400,3100,Yes
