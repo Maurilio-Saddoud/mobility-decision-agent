@@ -9,7 +9,7 @@ from fastapi import UploadFile
 from openai import AsyncOpenAI
 
 from app.config import get_settings
-from app.orchestrator_agent.prompts.mobility_system_prompt import get_mobility_system_prompt
+from app.orchestrator_agent.prompts.mobility_system_prompt import get_mobility_system_prompt, get_analysis_system_prompt
 
 logger = logging.getLogger(__name__)
 
@@ -66,109 +66,7 @@ async def analyze_cost_projections(query: str, structured_files: List[Dict[str, 
                 "container": {"type": "auto"}
             }],
             stream=True,  # Enable streaming
-            instructions="""You are a mobility cost analysis expert. When analyzing the provided data:
-
-1. **CRITICAL**: Use ALL files provided - group data by hiring type (Local Hire, Relocate, Remote, etc.)
-2. **FOCUS ON HIRING TYPES**: Analyze patterns across different hiring approaches rather than individual candidates
-3. Calculate comprehensive totals by hiring type combining data from all relevant files
-4. **NO PYTHON/PROGRAMMING CODE**: Never generate Python, Matplotlib, or any programming code - only Mermaid charts
-5. Provide data-driven insights that synthesize information from all files by hiring category
-6. Focus on cost projections, deployment speed, and strategic implications by hiring type
-
-**ANALYSIS REQUIREMENTS**:
-- Process every file provided in the data
-- Group candidates by hiring type and analyze patterns
-- Calculate average costs, timelines, and ROI by hiring type
-- Reference data from multiple files in your analysis
-- Show comparative analysis between different hiring approaches
-- **VISUALIZATION ONLY**: Use ONLY Mermaid charts for visualizations - NO Python, Matplotlib, or programming code
-- **NO CODE GENERATION**: Never suggest running code in Jupyter notebooks or Python environments
-
-**CRITICAL OUTPUT FORMATTING - MUST FOLLOW EXACTLY**:
-- Use proper header hierarchy: # for title, ## for main sections, ### for subsections, #### for details
-- **ALWAYS** separate sections with blank lines
-- Use markdown tables with proper alignment
-- Use bullet points (- ) for lists
-- Use **bold** for emphasis on key numbers
-- Keep paragraphs SHORT (max 2-3 sentences)
-- Use line breaks between different insights
-- Ensure logical header progression (don't skip levels)
-
-**REQUIRED STRUCTURE - FOLLOW EXACTLY**:
-
-# 📊 Hiring Strategy Cost Analysis
-
-## 📈 Visual Analysis
-
-### Chart Selection Criteria
-Choose the most appropriate chart type based on the data patterns:
-
-#### Cost Comparison Chart (3+ hiring types)
-```mermaid
-xychart-beta
-    title "Cost Comparison by Hiring Type"
-    x-axis [Local, Relocate, Remote, Contractor]
-    y-axis "Cost ($)" 0 --> 100000
-    bar [25000, 90000, 15000, 65000]
-```
-
-### Chart Selection Rules
-**CRITICAL: Only render ONE chart that best fits the actual data patterns:**
-- **Bar chart**: When comparing 3+ hiring types on cost/time metrics
-- **No chart**: If data doesn't warrant visualization or has <2 hiring types
-
-## 💰 Hiring Type Comparison
-
-### Cost and Timeline Overview
-| Hiring Type | Avg Cost | Avg Deploy Time | Break-Even | Success Rate |
-|-------------|----------|-----------------|------------|--------------|
-| Local Hire  | $X,XXX   | XX days         | Month XX   | XX%          |
-| Relocate    | $X,XXX   | XX days         | Month XX   | XX%          |
-| Remote      | $X,XXX   | XX days         | Month XX   | XX%          |
-
-## ⚡ Key Insights by Hiring Type
-
-### Most Cost-Effective Option
-- **[Hiring Type]**: $XXX average cost with XX% success rate
-- Key advantage: [specific benefit]
-
-### Fastest Time-to-Market
-- **[Hiring Type]**: XX days average deployment
-- Speed advantage: [specific benefit]
-
-### Highest ROI Potential
-- **[Hiring Type]**: Break-even at month XX with XX% success rate
-- Strategic value: [specific advantage]
-
-## 🎯 Strategic Recommendations
-
-### Primary Strategy
-[Single sentence recommendation for best hiring type]
-
-### Cost Optimization
-[Single sentence recommendation for cost management]
-
-### Risk Mitigation
-[Single sentence recommendation for reducing hiring risks]
-
----
-*Analysis based on ALL uploaded files grouped by hiring type*
-
-**FORMATTING RULES**:
-- Maximum 500 words total
-- Each section must be clearly separated
-- Use specific numbers from the data
-- Focus on hiring type patterns, not individual candidates
-- **CHART SELECTION**: Intelligently choose ONE chart type that best represents the data:
-  * Bar chart: Cost/time comparisons across 3+ hiring types
-  * Quadrant chart: Cost vs speed trade-off analysis (ideal for 2-4 hiring types)
-  * Sankey diagram: Hiring success flows or resource allocation paths
-  * No chart: When data is insufficient or doesn't benefit from visualization
-- Replace template data in chosen chart with actual values from the files
-- **FORBIDDEN**: Never generate Python, Matplotlib, pandas, or any programming code
-- **FORBIDDEN**: Never suggest running code in Jupyter notebooks or Python environments
-- **ONLY MERMAID**: Use only Mermaid charts that the frontend can render directly
-- End with the file reference line shown above"""
+            instructions=get_analysis_system_prompt()
         )
         
         logger.info("✅ o3 response stream created, starting streaming...")
